@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Governance Gate — Phase 1 MVP</title>
+<style>
+  :root{
+    --navy:#1F364D; --blue:#2E75B6; --grey:#595959; --line:#d9e1ea;
+    --bg:#f4f6f8; --green:#2E7D32; --amber:#B86E00; --red:#C62828; --lblue:#eef3f8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Calibri,Arial,sans-serif;color:#1b2733;background:var(--bg);line-height:1.5}
+  header{background:var(--navy);color:#fff;padding:18px 28px}
+  header h1{margin:0;font-size:20px;font-weight:700}
+  header .sub{font-size:12.5px;opacity:.8;margin-top:3px}
+  .wrap{max-width:920px;margin:0 auto;padding:24px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:26px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .prog{display:flex;gap:6px;margin:0 0 22px}
+  .prog .seg{flex:1;height:5px;border-radius:3px;background:#e1e8f0}
+  .prog .seg.on{background:var(--blue)}
+  .step-label{font-size:12px;color:var(--blue);font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
+  h2.q{font-size:18px;margin:0 0 6px;color:var(--navy)}
+  .hint{font-size:13px;color:var(--grey);margin:0 0 18px}
+  .opt{display:block;border:1.5px solid var(--line);border-radius:8px;padding:13px 15px;margin-bottom:10px;cursor:pointer;transition:.12s;font-size:14.5px}
+  .opt:hover{border-color:var(--blue);background:var(--lblue)}
+  .opt.sel{border-color:var(--blue);background:var(--lblue);box-shadow:inset 0 0 0 1px var(--blue)}
+  .opt input{margin-right:10px;accent-color:var(--blue)}
+  input[type=text]{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:8px;font-size:14.5px;font-family:inherit}
+  .nav{display:flex;justify-content:space-between;margin-top:24px;gap:12px}
+  button{font-family:inherit;font-size:14.5px;font-weight:600;border-radius:8px;padding:11px 22px;cursor:pointer;border:1.5px solid transparent}
+  .btn-primary{background:var(--blue);color:#fff}
+  .btn-primary:hover{background:#255f96}
+  .btn-primary:disabled{background:#a9c3dd;cursor:not-allowed}
+  .btn-ghost{background:#fff;color:var(--navy);border-color:var(--line)}
+  .btn-ghost:hover{border-color:var(--blue)}
+  .verdict{border-radius:10px;padding:20px 22px;color:#fff;margin-bottom:22px}
+  .verdict h2{margin:0 0 4px;font-size:23px}
+  .verdict p{margin:0;opacity:.95;font-size:14px}
+  .v-proceed{background:var(--green)} .v-cond{background:var(--amber)} .v-rethink{background:#1565C0} .v-stop{background:var(--red)}
+  .tier-badge{display:inline-block;padding:3px 11px;border-radius:20px;font-size:12px;font-weight:700;background:rgba(255,255,255,.22);margin-bottom:8px}
+  .sec-title{font-size:13px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.04em;margin:24px 0 10px;border-bottom:2px solid var(--blue);padding-bottom:5px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:var(--lblue);border:1px solid #cfe0ef;color:var(--navy);border-radius:20px;padding:5px 13px;font-size:12.5px;font-weight:600}
+  .chip.muted{background:#f0f0f0;border-color:#e0e0e0;color:#888;font-weight:500}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+  th,td{text-align:left;padding:9px 11px;border:1px solid var(--line);vertical-align:top}
+  th{background:var(--navy);color:#fff;font-weight:600;font-size:12px}
+  tr:nth-child(even) td{background:#f7fafc}
+  .actions li{margin-bottom:6px;font-size:14px}
+  .rationale{background:var(--lblue);border-left:3px solid var(--blue);padding:11px 15px;border-radius:0 6px 6px 0;font-size:13.5px;margin-bottom:10px}
+  .scope{font-size:12px;color:var(--grey);font-style:italic;margin-top:22px;border-top:1px dashed var(--line);padding-top:14px}
+  .summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px;font-size:13.5px;margin-top:4px}
+  .summary-grid b{color:var(--navy)}
+  /* landing */
+  .land h2{font-size:25px;color:var(--navy);margin:0 0 10px}
+  .land .lead{font-size:15px;color:#33485c;max-width:640px;margin:0 0 22px}
+  .feat{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:0 0 26px}
+  .feat .f{border:1px solid var(--line);border-radius:9px;padding:15px 17px;background:#fbfcfe}
+  .feat .f .n{font-weight:700;color:var(--blue);font-size:13px;margin-bottom:3px}
+  .feat .f .d{font-size:13px;color:var(--grey)}
+  .disc{background:#fff7ea;border:1px solid #f0d9ad;border-left:4px solid var(--amber);border-radius:0 7px 7px 0;padding:12px 15px;font-size:12.5px;color:#6b5012;margin:0 0 24px}
+  .land .start{font-size:15px;padding:13px 30px}
+  @media(max-width:560px){.feat{grid-template-columns:1fr}}
+  @media print{header,.nav,.no-print{display:none}.card{border:none;box-shadow:none;padding:0}body{background:#fff}}
+  @media(max-width:560px){.summary-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>AI Governance Gate</h1>
+  <div class="sub">Phase 1 MVP &middot; Pre-implementation assessment for AI use cases</div>
+</header>
+<div class="wrap">
+  <div class="card" id="app"></div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {id:"Q1",type:"text",label:"Use-case name and owning team",hint:"Used as the record identifier.",ph:"e.g. Billing Assistant — Customer Ops"},
+  {id:"Q2",type:"text",label:"Business purpose — what problem does this solve?",hint:"One or two sentences.",ph:"e.g. Help agents answer billing questions faster"},
+  {id:"Q3",type:"single",label:"What type of problem is this?",hint:"Drives model guidance and how much scrutiny the autonomy gets.",
+    opts:["Classification","Generation","Decisioning","Summarisation","Extraction","Agentic automation"]},
+  {id:"Q4",type:"single",label:"Highest data sensitivity involved",hint:"Pick the most sensitive class touched. This sets the tier floor.",
+    opts:["Public","Internal non-personal","Confidential / IP","Personal data","Special-category, financial or health"]},
+  {id:"Q5",type:"single",label:"Are personal data of identifiable individuals processed?",hint:"Engages privacy law if yes.",opts:["Yes","No"]},
+  {id:"Q6",type:"multi",label:"Whose data subjects are involved?",hint:"Determines which privacy/AI regimes apply.",opts:["EU","India","US","Other"],showIf:s=>s.Q5==="Yes"},
+  {id:"Q7",type:"single",label:"Who are the end users?",hint:"External exposure raises the risk tier.",opts:["Internal staff","External customers","Both","General public"]},
+  {id:"Q8",type:"single",label:"Decision autonomy",hint:"Fully automated decisions that affect people trigger extra obligations.",opts:["Advisory only","Human-in-the-loop","Fully automated"]},
+  {id:"Q9",type:"single",label:"Does the output affect individuals' rights, access to services, employment, or credit?",hint:"A core high-risk signal.",opts:["Yes","No"]},
+  {id:"Q10",type:"single",label:"Could this be an EU AI Act PROHIBITED practice?",hint:"e.g. social scoring, manipulation, untargeted face scraping, emotion recognition at work/school, certain biometric categorisation, real-time remote biometric ID.",opts:["No","Unsure","Yes"]},
+  {id:"Q11",type:"single",label:"Is it an EU AI Act Annex III high-risk area?",hint:"Employment, education, credit/essential services, biometrics, critical infrastructure, law enforcement, migration.",opts:["No","Yes"]},
+  {id:"Q12",type:"single",label:"How is the model sourced?",hint:"Off-catalogue sourcing adds supply-chain review.",opts:["Approved catalogue","Fine-tuned","Custom-trained","Third-party API"]},
+  {id:"Q13",type:"single",label:"What data is used for training / fine-tuning / RAG?",hint:"Personal or third-party data adds controls.",opts:["None","Internal docs","Personal data","Third-party data"]},
+  {id:"Q14",type:"text",label:"Deployment region(s) / data-residency requirement",hint:"Drives cross-border transfer controls.",ph:"e.g. eu-west-1, ap-south-1; data must stay in EU"},
+  {id:"Q15",type:"single",label:"Business impact if the system fails or errs",hint:"High impact can lift the tier.",opts:["Low","Medium","High"]},
+  {id:"Q16",type:"single",label:"Customer-facing generative output (brand / legal exposure)?",hint:"Triggers transparency disclosure.",opts:["No","Yes"]},
+  {id:"Q17",type:"single",label:"Is a human-oversight mechanism in place?",hint:"Required for high-risk use cases.",opts:["Yes","Partial","No"]},
+  {id:"Q18",type:"single",label:"Are logging and monitoring planned?",hint:"A go-live condition.",opts:["Yes","No"]},
+];
+
+const CONTROLS = [
+  {id:"C1",name:"Use-case record & risk classification",applies:()=>true,map:{eu:"Art 9 / Annex IV",gdpr:"Art 30",dpdp:"Record-keeping",nist:"GOVERN",iso:"A.6.2"}},
+  {id:"C2",name:"Data governance & quality (training/RAG)",applies:s=>s.Q13&&s.Q13!=="None",map:{eu:"Art 10",gdpr:"Art 5",dpdp:"Purpose limitation",nist:"MAP/MEASURE",iso:"A.7"}},
+  {id:"C3",name:"Lawful basis & consent for personal data",applies:s=>s.Q5==="Yes",map:{eu:"—",gdpr:"Art 6",dpdp:"Consent & notice",nist:"GOVERN",iso:"A.7"}},
+  {id:"C4",name:"DPIA / Fundamental Rights Impact Assessment",applies:(s,t)=>t>=3,map:{eu:"Art 27 (FRIA)",gdpr:"Art 35",dpdp:"DPIA",nist:"MAP",iso:"ISO 23894"}},
+  {id:"C5",name:"Transparency & user disclosure",applies:(s,t)=>s.Q16==="Yes"||t>=2,map:{eu:"Art 50 / 13",gdpr:"Art 13-14",dpdp:"Notice",nist:"MEASURE",iso:"A.8"}},
+  {id:"C6",name:"Human oversight",applies:(s,t)=>s.Q8!=="Advisory only"||t>=3,map:{eu:"Art 14",gdpr:"Art 22",dpdp:"—",nist:"MANAGE",iso:"A.9"}},
+  {id:"C7",name:"Logging & traceability of invocations",applies:(s,t)=>t>=2,map:{eu:"Art 12",gdpr:"Accountability",dpdp:"Security",nist:"MEASURE",iso:"A.6"}},
+  {id:"C8",name:"Accuracy, robustness & cybersecurity",applies:()=>true,map:{eu:"Art 15",gdpr:"Art 32",dpdp:"Security",nist:"MEASURE/MANAGE",iso:"A.8"}},
+  {id:"C9",name:"Prompt-injection & I/O safeguards (Guardrails)",applies:()=>true,map:{eu:"Art 15",gdpr:"—",dpdp:"—",nist:"MANAGE",iso:"Security"}},
+  {id:"C10",name:"Access control & least privilege (IAM)",applies:()=>true,map:{eu:"Art 15",gdpr:"Art 32",dpdp:"Security",nist:"MANAGE",iso:"A.6"}},
+  {id:"C11",name:"Data minimisation & retention",applies:s=>s.Q5==="Yes",map:{eu:"—",gdpr:"Art 5",dpdp:"Storage limitation",nist:"MAP",iso:"A.7"}},
+  {id:"C12",name:"Output handling / downstream validation",applies:s=>s.Q3==="Decisioning"||s.Q3==="Agentic automation",map:{eu:"—",gdpr:"—",dpdp:"—",nist:"MANAGE",iso:"A.6"}},
+  {id:"C13",name:"Bias & fairness assessment",applies:(s,t)=>t>=3||s.Q9==="Yes",map:{eu:"Art 10/15",gdpr:"Fairness",dpdp:"—",nist:"MEASURE",iso:"A.6"}},
+  {id:"C14",name:"Incident response & breach notification",applies:()=>true,map:{eu:"Art 73",gdpr:"Art 33-34",dpdp:"Breach notif.",nist:"MANAGE",iso:"A.6"}},
+  {id:"C15",name:"Model & supply-chain provenance",applies:s=>s.Q12&&s.Q12!=="Approved catalogue",map:{eu:"Art 25 / GPAI",gdpr:"—",dpdp:"—",nist:"MAP",iso:"A.10"}},
+  {id:"C16",name:"Usage & cost controls (rate limits, quotas)",applies:()=>true,map:{eu:"—",gdpr:"—",dpdp:"—",nist:"MANAGE",iso:"A.6"}},
+  {id:"C17",name:"Data residency / cross-border transfer",applies:s=>s.Q6&&(s.Q6.includes("EU")||s.Q6.includes("India")),map:{eu:"—",gdpr:"Chapter V",dpdp:"Cross-border",nist:"GOVERN",iso:"A.7"}},
+  {id:"C18",name:"Post-deployment monitoring & reassessment",applies:(s,t)=>t>=2,map:{eu:"Art 72",gdpr:"Accountability",dpdp:"—",nist:"MANAGE",iso:"A.9"}},
+];
+
+function computeTier(s){
+  const rules=[]; let tier=1;
+  function fire(t,id,why){rules.push({id,tier:t,why}); if(t>tier)tier=t;}
+  if(s.Q10==="Yes"||s.Q10==="Unsure") fire(4,"R1","Possible EU AI Act prohibited practice (Q10).");
+  if(s.Q11==="Yes") fire(3,"R2","Falls in an EU AI Act Annex III high-risk area (Q11).");
+  if(s.Q9==="Yes"&&s.Q8==="Fully automated") fire(3,"R3","Fully automated decision affecting individuals (GDPR Art 22 risk).");
+  if(s.Q4==="Special-category, financial or health") fire(3,"R4","Most sensitive data class involved (Q4).");
+  if(s.Q4==="Personal data"&&(s.Q7==="External customers"||s.Q7==="Both"||s.Q7==="General public")) fire(3,"R5","Personal data exposed to external users (Q4+Q7).");
+  if(s.Q4==="Personal data"||s.Q15==="High") fire(2,"R6","Internal personal data or high business impact (Q4/Q15).");
+  if((s.Q3==="Generation"||s.Q3==="Agentic automation")&&(s.Q7==="External customers"||s.Q7==="Both"||s.Q7==="General public")) fire(2,"R7","Generative/agentic output to external users (Q3+Q7).");
+  if(tier===1) rules.push({id:"R9",tier:1,why:"No higher-tier rule matched — minimal risk."});
+  return {tier, rules};
+}
+function frameworks(s){
+  const geo=s.Q6||[]; const fw=[];
+  if(geo.includes("EU")) fw.push("EU AI Act","EU GDPR");
+  if(geo.includes("India")) fw.push("India DPDP Act");
+  fw.push("NIST AI RMF","ISO/IEC 42001","CSA TAISE / AICM");
+  return [...new Set(fw)];
+}
+function verdict(s,tier){
+  if(tier===4) return {key:"stop",cls:"v-stop",title:"Do not proceed",
+    sub:"This use case may be a prohibited practice. Stop and route to Legal/GRC.",
+    actions:["Halt the use case.","Legal/GRC review of the suspected prohibition.","Explore a non-AI or fundamentally redesigned alternative, then re-screen."]};
+  if(tier===3 && s.Q17==="No")
+    return {key:"rethink",cls:"v-rethink",title:"Rethink",
+      sub:"High-risk use case with no human-oversight mechanism. Define oversight before approval.",
+      actions:["Design a human-oversight mechanism (Control C6).","Re-run the assessment once oversight is in place."]};
+  if(tier>=2 && s.Q18==="No")
+    return {key:"cond",cls:"v-cond",title:"Proceed with conditions",
+      sub:"Conditions not yet met — logging & monitoring must be planned before go-live.",
+      actions:buildActions(s,tier).concat(["Plan logging & monitoring (Q18) — currently a blocker."])};
+  if(tier===3) return {key:"cond",cls:"v-cond",title:"Proceed with conditions",
+    sub:"High-risk: approval requires the conditions below plus a mandatory GRC review.",actions:buildActions(s,tier)};
+  if(tier===2) return {key:"cond",cls:"v-cond",title:"Proceed with conditions",
+    sub:"Implement the baseline controls below before launch.",actions:buildActions(s,tier)};
+  return {key:"proceed",cls:"v-proceed",title:"Proceed",
+    sub:"Low-risk and fits an approved pattern. Apply lightweight controls and log the use case.",actions:buildActions(s,tier)};
+}
+function buildActions(s,tier){
+  const a=[];
+  if(tier>=3){a.push("Complete a DPIA + Fundamental Rights Impact Assessment (C4).");a.push("Confirm human oversight (C6) and bias/fairness check (C13).");a.push("Mandatory GRC review and sign-off.");}
+  if(tier>=2){a.push("Enable logging & traceability (C7) and post-deployment monitoring (C18).");}
+  if(s.Q5==="Yes"){a.push("Confirm lawful basis/consent (C3) and data minimisation (C11).");}
+  if(s.Q16==="Yes"){a.push("Add AI-interaction / AI-generated-content disclosure (C5).");}
+  if(s.Q12&&s.Q12!=="Approved catalogue"){a.push("Verify model & supply-chain provenance (C15).");}
+  a.push("Apply guardrails (C9), least-privilege IAM (C10) and usage limits (C16).");
+  return a;
+}
+
+let state={}; let idx=0; let started=false; let lastRecordHTML=""; let lastAid="";
+const visible = ()=>QUESTIONS.filter(q=>!q.showIf||q.showIf(state));
+function answered(q){const v=state[q.id]; if(q.type==="multi")return Array.isArray(v)&&v.length>0; return v!==undefined&&v!=="";}
+
+function renderLanding(){
+  document.getElementById("app").innerHTML=`
+    <div class="land">
+      <h2>Assess your AI use case before you build</h2>
+      <p class="lead">A quick, structured check that an application team runs <b>before</b> starting an AI project. Answer a short set of questions and get a clear go/no-go decision, the regulations that apply, and the controls to put in place — in about 15 minutes.</p>
+      <div class="feat">
+        <div class="f"><div class="n">Clear verdict</div><div class="d">Proceed, proceed with conditions, rethink, or do not proceed — no ambiguity.</div></div>
+        <div class="f"><div class="n">Risk tier &amp; rationale</div><div class="d">An automatic Tier 1–4 rating with the reasons behind it.</div></div>
+        <div class="f"><div class="n">Framework mapping</div><div class="d">Which obligations apply — EU AI Act, GDPR, India DPDP, NIST, ISO 42001, TAISE.</div></div>
+        <div class="f"><div class="n">Control checklist</div><div class="d">The specific controls and actions required before go-live, ready to export.</div></div>
+      </div>
+      <div class="disc"><b>Prototype.</b> This is an early demonstration. The rules are illustrative and the framework references are indicative, pending Legal/GRC validation. It is governance guidance, not legal sign-off.</div>
+      <button class="btn-primary start" onclick="begin()">Start assessment &rarr;</button>
+    </div>`;
+}
+function begin(){started=true;idx=0;render();}
+
+function render(){
+  if(!started){return renderLanding();}
+  const qs=visible();
+  if(idx>=qs.length){return renderResults();}
+  const q=qs[idx]; const total=qs.length;
+  let segs="";for(let i=0;i<total;i++)segs+=`<div class="seg ${i<=idx?'on':''}"></div>`;
+  let body="";
+  if(q.type==="text"){
+    body=`<input type="text" id="inp" placeholder="${q.ph||''}" value="${state[q.id]?String(state[q.id]).replace(/"/g,'&quot;'):''}">`;
+  } else if(q.type==="single"){
+    body=q.opts.map(o=>`<label class="opt ${state[q.id]===o?'sel':''}"><input type="radio" name="o" value="${o}" ${state[q.id]===o?'checked':''}>${o}</label>`).join("");
+  } else {
+    const cur=state[q.id]||[];
+    body=q.opts.map(o=>`<label class="opt ${cur.includes(o)?'sel':''}"><input type="checkbox" value="${o}" ${cur.includes(o)?'checked':''}>${o}</label>`).join("");
+  }
+  document.getElementById("app").innerHTML=`
+    <div class="prog">${segs}</div>
+    <div class="step-label">Question ${idx+1} of ${total} &middot; ${q.id}</div>
+    <h2 class="q">${q.label}</h2>
+    <p class="hint">${q.hint||''}</p>
+    ${body}
+    <div class="nav">
+      <button class="btn-ghost" onclick="back()" ${idx===0?'style=visibility:hidden':''}>&larr; Back</button>
+      <button class="btn-primary" id="next" onclick="next()">${idx===total-1?'See assessment':'Next'} &rarr;</button>
+    </div>`;
+  if(q.type==="text"){
+    const inp=document.getElementById("inp"); inp.focus();
+    inp.oninput=e=>{state[q.id]=e.target.value;};
+    inp.onkeydown=e=>{if(e.key==="Enter")next();};
+  } else if(q.type==="single"){
+    document.querySelectorAll('input[name=o]').forEach(r=>r.onchange=e=>{state[q.id]=e.target.value;render();});
+  } else {
+    document.querySelectorAll('input[type=checkbox]').forEach(c=>c.onchange=()=>{
+      const sel=[...document.querySelectorAll('input[type=checkbox]:checked')].map(x=>x.value);
+      state[q.id]=sel;render();
+    });
+  }
+  updateNext(q);
+}
+function updateNext(q){
+  const btn=document.getElementById("next"); if(!btn)return;
+  const optional = (q.type==="text");
+  btn.disabled = !optional && !answered(q);
+}
+function next(){
+  const qs=visible(); const q=qs[idx];
+  if(q.type!=="text" && !answered(q))return;
+  idx++; render();
+}
+function back(){ if(idx>0){idx--;render();} }
+
+function renderResults(){
+  const {tier,rules}=computeTier(state);
+  const fw=frameworks(state); const v=verdict(state,tier);
+  const allFw=["EU AI Act","EU GDPR","India DPDP Act","NIST AI RMF","ISO/IEC 42001","CSA TAISE / AICM"];
+  const tierName={1:"Tier 1 — Minimal",2:"Tier 2 — Limited",3:"Tier 3 — High",4:"Tier 4 — Unacceptable"}[tier];
+  const euClass = state.Q10==="Yes"||state.Q10==="Unsure" ? "Prohibited (review)" :
+                  state.Q11==="Yes" ? "High-risk (Annex III)" :
+                  (state.Q16==="Yes"||state.Q3==="Generation") ? "Limited (transparency)" : "Minimal";
+  const controls=CONTROLS.filter(c=>c.applies(state,tier));
+  const geo=state.Q6||[];
+  function cell(c,key,active){return active?(c.map[key]||"—"):"<span style='color:#bbb'>n/a</span>";}
+  const euActive=geo.includes("EU"), inActive=geo.includes("India");
+  const rows=controls.map(c=>`<tr><td><b>${c.id}</b></td><td>${c.name}</td>
+     <td>${cell(c,"eu",euActive)}</td><td>${cell(c,"gdpr",euActive)}</td>
+     <td>${cell(c,"dpdp",inActive)}</td><td>${c.map.nist}</td><td>${c.map.iso}</td></tr>`).join("");
+  const aid='AGG-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+  const when=new Date().toLocaleString();
+  lastAid=aid;
+  const record=`
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--grey);border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:16px">
+      <span><b style="color:var(--navy)">Assessment record</b> &middot; ${aid}</span><span>${when}</span></div>
+    <div class="verdict ${v.cls}">
+      <div class="tier-badge">${tierName}</div>
+      <h2>${v.title}</h2>
+      <p>${v.sub}</p>
+    </div>
+    <div class="summary-grid">
+      <div><b>Use case:</b> ${esc(state.Q1)||'(unnamed)'}</div>
+      <div><b>EU AI Act class:</b> ${euClass}</div>
+      <div><b>Problem type:</b> ${state.Q3||'—'}</div>
+      <div><b>Data sensitivity:</b> ${state.Q4||'—'}</div>
+      <div><b>End users:</b> ${state.Q7||'—'}</div>
+      <div><b>Autonomy:</b> ${state.Q8||'—'}</div>
+    </div>
+
+    <div class="sec-title">Why this tier</div>
+    ${rules.filter(r=>r.tier===tier).map(r=>`<div class="rationale"><b>${r.id}:</b> ${r.why}</div>`).join("")||'<div class="rationale">Default minimal tier.</div>'}
+
+    <div class="sec-title">Applicable frameworks</div>
+    <div class="chips">${allFw.map(f=>`<span class="chip ${fw.includes(f)?'':'muted'}">${f}${fw.includes(f)?'':' · n/a'}</span>`).join("")}</div>
+
+    <div class="sec-title">Required actions before go-live</div>
+    <ul class="actions">${v.actions.map(a=>`<li>${a}</li>`).join("")}</ul>
+
+    <div class="sec-title">Control checklist (${controls.length} controls)</div>
+    <table><thead><tr><th>ID</th><th>Control</th><th>EU AI Act</th><th>GDPR</th><th>DPDP</th><th>NIST</th><th>ISO 42001</th></tr></thead>
+    <tbody>${rows}</tbody></table>
+
+    <div class="scope">This assessment is AI governance guidance, not legal sign-off. Framework references are indicative and require Legal/GRC validation. Tier 3 and above require human review before go-live. Re-screen if scope, data, or users change.</div>`;
+  lastRecordHTML=record;
+  document.getElementById("app").innerHTML = record + `
+    <div class="nav no-print">
+      <button class="btn-ghost" onclick="back()">&larr; Back</button>
+      <div style="display:flex;gap:10px">
+        <button class="btn-ghost" onclick="downloadRecord()">Download record</button>
+        <button class="btn-ghost" onclick="window.print()">Print / PDF</button>
+        <button class="btn-primary" onclick="restart()">New assessment</button>
+      </div>
+    </div>`;
+}
+function downloadRecord(){
+  const css=document.querySelector('style').innerHTML;
+  const docHtml='<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>AI Governance Gate — Record '+lastAid+'</title><style>'+css+'</style></head><body><header><h1>AI Governance Gate</h1><div class="sub">Assessment record (exported)</div></header><div class="wrap"><div class="card">'+lastRecordHTML+'</div></div></body></html>';
+  const blob=new Blob([docHtml],{type:'text/html'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='AI-Governance-Record-'+lastAid+'.html';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function esc(s){return s?String(s).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c])):s;}
+function restart(){state={};idx=0;started=false;render();}
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+.DS_Store
+~$*
+*.tmp
+Thumbs.db
+
+# unrelated decks
+Part1.pptx
+Part3.pptx
+part2.pptx
